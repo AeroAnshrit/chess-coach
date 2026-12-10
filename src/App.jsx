@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
+import { useChessboardTaps } from './useChessboardTaps.js';
 import { COURSE, allLessons } from './lessons.js';
 import { getEngine, LEVELS } from './engine.js';
 import { speak, stopSpeaking, listVoices, onVoicesReady, COACHES } from './voice.js';
@@ -505,7 +506,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
     return true;
   };
 
-  const onSquareClick = ({ square, piece }) => {
+  const selectSquare = (square) => {
     if (!canMove) return;
     const g = gameRef.current;
     if (selected && selected !== square) {
@@ -515,9 +516,11 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
         return;
       }
     }
-    if (piece && piece.pieceType[0] === playerColor) setSelected(square === selected ? null : square);
+    if (g.get(square)?.color === playerColor) setSelected(square === selected ? null : square);
     else setSelected(null);
   };
+
+  const { onSquareClick, touchHandlers } = useChessboardTaps(selectSquare);
 
   // Hints follow the CURRENT position: first the piece (and the idea), then the exact move.
   const showHint = async () => {
@@ -679,7 +682,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
               <span className="evalbar-text">{fmtEval(evalInfo)}</span>
             </div>
           )}
-          <div className="board">
+          <div className="board" {...touchHandlers}>
             <Chessboard
               options={{
                 id: 'coach-board',
