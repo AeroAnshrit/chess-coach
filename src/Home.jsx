@@ -1,0 +1,132 @@
+import { useState } from 'react';
+import { BOOKS, BOARD_THEMES } from './books.js';
+import { allLessons } from './lessons.js';
+import { LEVELS } from './engine.js';
+import { COACHES } from './voice.js';
+
+const LESSONS = allLessons();
+
+function readProgress() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem('chess-coach-progress') || '[]'));
+  } catch {
+    return new Set();
+  }
+}
+
+// A tiny 4x4 board preview for a colour theme.
+function MiniBoard({ theme }) {
+  return (
+    <div className="mini-board">
+      {Array.from({ length: 16 }, (_, i) => (
+        <span key={i} style={{ background: (Math.floor(i / 4) + i) % 2 ? theme.dark : theme.light }} />
+      ))}
+    </div>
+  );
+}
+
+export default function Home({ settings, onSettings, onCourse, onPlay, lastGame }) {
+  const [color, setColor] = useState(lastGame.color);
+  const [level, setLevel] = useState(lastGame.level);
+  const progress = readProgress();
+  const done = LESSONS.filter((l) => progress.has(l.id)).length;
+  const current = LESSONS.find((l) => l.id === localStorage.getItem('chess-coach-current'));
+  const coach = COACHES.find((c) => c.id === localStorage.getItem('chess-coach-coach')) || COACHES[0];
+
+  return (
+    <div className="home">
+      <header className="home-head">
+        <img className="home-avatar" src={coach.img} alt={coach.name} />
+        <div>
+          <h1>♞ Chess Coach</h1>
+          <p>Hi! I am {coach.name}. Pick a book to practice, or play a game against Stockfish.</p>
+        </div>
+      </header>
+
+      <h2>📚 Learn from your books</h2>
+      <div className="shelf">
+        {BOOKS.map((b) => (
+          <div key={b.id} className={`book ${b.course ? '' : 'soon'}`}>
+            <img src={b.cover} alt={b.title} />
+            <div className="book-info">
+              <div className="book-title">{b.title}</div>
+              <div className="book-author">{b.author}</div>
+              <div className="book-level">{b.level}</div>
+              {b.course ? (
+                <>
+                  <div className="cp-bar">
+                    <div className="cp-fill" style={{ width: `${(done / LESSONS.length) * 100}%` }} />
+                  </div>
+                  <div className="book-progress">
+                    {done} / {LESSONS.length} lessons
+                  </div>
+                  <button className="primary" onClick={onCourse}>
+                    {done ? 'Continue' : 'Start'} ➜
+                  </button>
+                  {current && <div className="book-next">Next up: {current.title}</div>}
+                </>
+              ) : (
+                <div className="book-soon">Coming soon</div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="home-row">
+        <section className="panel">
+          <h2>⚔ Play vs Stockfish</h2>
+          <div className="field-label">Play as</div>
+          <div className="seg">
+            {[
+              ['w', '♔ White'],
+              ['random', '🎲 Random'],
+              ['b', '♚ Black'],
+            ].map(([v, label]) => (
+              <button key={v} className={color === v ? 'on' : ''} onClick={() => setColor(v)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="field-label">Opponent strength</div>
+          <div className="seg levels">
+            {LEVELS.map((L, i) => (
+              <button key={L.label} className={level === i ? 'on' : ''} onClick={() => setLevel(i)}>
+                <b>{i + 1}</b>
+                {L.label}
+              </button>
+            ))}
+          </div>
+          <p className="panel-note">The coach grades every move and explains your mistakes. Take-backs and hints are allowed.</p>
+          <button className="primary big" onClick={() => onPlay(color, level)}>
+            Play ➜
+          </button>
+        </section>
+
+        <section className="panel">
+          <h2>🎨 Personalize</h2>
+          <div className="field-label">Board</div>
+          <div className="themes">
+            {BOARD_THEMES.map((t) => (
+              <button key={t.id} className={`theme ${settings.theme === t.id ? 'on' : ''}`} onClick={() => onSettings({ theme: t.id })}>
+                <MiniBoard theme={t} />
+                {t.name}
+              </button>
+            ))}
+          </div>
+          <div className="field-label">Options</div>
+          {[
+            ['coords', 'Show coordinates (a–h, 1–8)'],
+            ['legalDots', 'Show legal moves when a piece is selected'],
+            ['animation', 'Animate moves'],
+          ].map(([k, label]) => (
+            <label key={k} className="check">
+              <input type="checkbox" checked={settings[k]} onChange={(e) => onSettings({ [k]: e.target.checked })} />
+              {label}
+            </label>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}

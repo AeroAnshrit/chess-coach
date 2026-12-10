@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import App from './App.jsx';
+import Home from './Home.jsx';
+import { loadSettings, saveSettings } from './books.js';
+
+// Top level: home screen (books, play vs Stockfish, settings) or the trainer.
+export default function Root() {
+  const [view, setView] = useState('home'); // home | course | play
+  const [game, setGame] = useState({ color: 'w', level: 1, n: 0 });
+  const [settings, setSettings] = useState(loadSettings);
+
+  const updateSettings = (patch) => {
+    const s = { ...settings, ...patch };
+    setSettings(s);
+    saveSettings(s);
+  };
+  const newGame = (color, level) => {
+    const c = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
+    setGame((g) => ({ color: c, level, n: g.n + 1 }));
+    setView('play');
+  };
+
+  if (view === 'course') return <App key="course" settings={settings} onHome={() => setView('home')} />;
+  if (view === 'play')
+    return (
+      <App
+        key={`play-${game.n}`}
+        settings={settings}
+        freePlay={game}
+        onHome={() => setView('home')}
+        onNewGame={newGame}
+      />
+    );
+  return (
+    <Home
+      settings={settings}
+      onSettings={updateSettings}
+      onCourse={() => setView('course')}
+      onPlay={newGame}
+      lastGame={game}
+    />
+  );
+}
