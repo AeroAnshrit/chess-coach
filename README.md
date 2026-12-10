@@ -2,7 +2,7 @@
 
 **[Play Chess Coach online](https://aeroanshrit.github.io/chess-coach/)**
 
-A practice-first chess trainer: lessons follow the chapters of *How to Win at Chess*, but every lesson is
+A practice-first chess trainer: lessons follow the chapters of Levy Rozman's *How to Win at Chess*, but every lesson is
 something you **play**: puzzles and games against Stockfish, with a coach that grades each move.
 
 Built from open-source parts:

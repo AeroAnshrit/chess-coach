@@ -1,19 +1,19 @@
-// The book shelf on the home screen. `course: true` means the lessons in lessons.js follow this book.
+// The book shelf on the home screen. `course: true` opens the playable lessons.
 export const BOOKS = [
   {
     id: 'how-to-win',
-    title: 'How to Win at Chess',
-    author: 'Levy Rozman',
+    title: 'How to Play Chess',
+    author: 'Anshrit Singh',
     level: 'Beginner',
-    cover: `${import.meta.env.BASE_URL}covers/how-to-win.jpg`,
+    cover: `${import.meta.env.BASE_URL}covers/how-to-play-chess.png`,
     course: true,
   },
   {
     id: 'next-level',
-    title: 'How to Win at Chess: Next Level',
-    author: 'Levy Rozman',
+    title: 'Winning Chess',
+    author: 'Anshrit Singh',
     level: 'Intermediate',
-    cover: `${import.meta.env.BASE_URL}covers/next-level.jpg`,
+    cover: `${import.meta.env.BASE_URL}covers/winning-chess.png`,
   },
   {
     id: 'logical',
