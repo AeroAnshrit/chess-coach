@@ -140,3 +140,65 @@
 .theme.on { border-color: #81b64c; }
 .mini-board { display: grid; grid-template-columns: repeat(4, 12px); grid-template-rows: repeat(4, 12px); border-radius: 3px; overflow: hidden; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 6px 0; cursor: pointer; }
+
+/* Keep the whole board and the coach controls within reach on narrow screens. */
+.mobile-trainer-nav { display: none; }
+
+@media (max-width: 1040px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .mobile-trainer-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #1e1d1b;
+    border-bottom: 1px solid #3a3835;
+  }
+
+  .mobile-trainer-nav .home-btn { flex-shrink: 0; min-height: 44px; margin: 0; }
+  .mobile-trainer-nav strong { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+  .sidebar { display: none; border: 0; border-bottom: 1px solid #3a3835; }
+  .sidebar.is-open { display: block; max-height: min(52dvh, 420px); }
+  .sidebar > .home-btn, .sidebar > h1 { display: none; }
+  .lesson-btn { min-height: 44px; }
+
+  .board-area { width: 100%; padding: 12px; }
+  .board-row { width: min(100%, 560px); gap: 6px; }
+  .board { flex: 1; width: auto; min-width: 0; }
+  .evalbar { flex: 0 0 20px; width: auto; }
+  .turn-line { text-align: center; margin-top: 8px; }
+
+  .coach { width: min(100%, 620px); margin-inline: auto; border: 0; border-radius: 8px; }
+  .coach-head { padding: 12px; gap: 8px; }
+  .coach-head .avatar { width: 46px; height: 46px; }
+  .coach-head .icon-btn { min-height: 44px; }
+  .coach-head select { font-size: 16px; max-width: 145px; }
+  .feed { flex: none; max-height: min(36dvh, 300px); }
+  .actions { order: -3; padding: 8px 12px; }
+  .actions button { min-height: 44px; }
+  .chapter-progress { order: -2; padding: 8px 12px; }
+  .advance-banner { order: -1; }
+}
+
+@media (max-width: 600px) {
+  .home { height: 100dvh; padding: 16px 12px 24px; }
+  .home-avatar { width: 54px; height: 54px; }
+  .home-head h1 { font-size: 24px; }
+  .home-head { gap: 10px; }
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .book { min-width: 0; }
+  .book img { height: clamp(128px, 45vw, 202px); }
+  .book-info { padding: 9px; }
+  .home-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .panel { min-width: 0; padding-inline: 12px; }
+  .home .primary, .seg button { min-height: 44px; }
+  .themes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+}

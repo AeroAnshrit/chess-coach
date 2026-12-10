@@ -90,6 +90,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
 
   const gameRef = useRef(new Chess(lesson.fen));
   const [fen, setFen] = useState(lesson.fen);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [status, setStatus] = useState('playing'); // playing | solved | failed
   const [thinking, setThinking] = useState(false);
@@ -614,7 +615,19 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <header className="mobile-trainer-nav">
+        <button className="home-btn" onClick={onHome}>← Home</button>
+        <strong>{lesson.title}</strong>
+        <button
+          className="home-btn"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="trainer-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          {freePlay ? 'Game options' : 'Lessons'}
+        </button>
+      </header>
+      <aside id="trainer-navigation" className={`sidebar ${mobileMenuOpen ? 'is-open' : ''}`}>
         <button className="home-btn" onClick={onHome}>
           ← Home
         </button>
@@ -649,7 +662,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
             </div>
             {ch.lessons.length === 0 && <div className="soon">Coming soon</div>}
             {ch.lessons.map((l) => (
-              <button key={l.id} className={`lesson-btn ${l.id === lesson.id ? 'active' : ''}`} onClick={() => setLessonId(l.id)}>
+              <button key={l.id} className={`lesson-btn ${l.id === lesson.id ? 'active' : ''}`} onClick={() => { setLessonId(l.id); setMobileMenuOpen(false); }}>
                 <span className="tick">{progress.has(l.id) ? '✔' : l.type === 'play' ? '⚔' : '◇'}</span>
                 {l.title}
               </button>
