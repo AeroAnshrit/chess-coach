@@ -3,9 +3,11 @@
 //     In the app an AI voice is written 'ai:<voice>', e.g. 'ai:af_heart'.
 //  2. Fallback: the browser's built-in text-to-speech (matching the coach's gender) for lines not recorded yet.
 
+const BASE_URL = import.meta.env?.BASE_URL ?? '/';
+
 export const COACHES = [
-  { id: 'mira', name: 'Mira', img: `${import.meta.env.BASE_URL}coach.jpg`, aiVoice: 'af_heart', gender: 'f', hello: 'Hi! I am Mira. Let us play some chess!' },
-  { id: 'kai', name: 'Kai', img: `${import.meta.env.BASE_URL}coach-kai.jpg`, aiVoice: 'am_michael', gender: 'm', hello: 'Hey! I am Kai. Ready to play some chess?' },
+  { id: 'mira', name: 'Mira', img: `${BASE_URL}coach.jpg`, aiVoice: 'af_heart', gender: 'f', hello: 'Hi! I am Mira. Let us play some chess!' },
+  { id: 'kai', name: 'Kai', img: `${BASE_URL}coach-kai.jpg`, aiVoice: 'am_michael', gender: 'm', hello: 'Hey! I am Kai. Ready to play some chess?' },
 ];
 export const AI_VOICE = COACHES[0].aiVoice; // default voice for `npm run voices`
 
@@ -83,7 +85,7 @@ function loadManifest(voice) {
   const m = manifests[voice];
   if (m && Date.now() - m.at < 60000) return m.promise;
   const entry = { keys: m?.keys || new Set(), at: Date.now() };
-  entry.promise = fetch(`${import.meta.env.BASE_URL}voice/${voice}/manifest.json`, { cache: 'no-store' })
+  entry.promise = fetch(`${BASE_URL}voice/${voice}/manifest.json`, { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : []))
     .then((keys) => (entry.keys = new Set(keys)))
     .catch(() => {})
@@ -115,7 +117,7 @@ function playNext() {
     if (myGen === gen) playNext();
   };
   if (item.aiVoice && item.recorded) {
-    const audio = new Audio(`${import.meta.env.BASE_URL}voice/${item.aiVoice}/${item.key}.wav`);
+    const audio = new Audio(`${BASE_URL}voice/${item.aiVoice}/${item.key}.wav`);
     audio.onended = audio.onerror = done;
     playing = { audio };
     audio.play().catch(done);
