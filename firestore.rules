@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /chessProgress/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validProgress() {
+        return request.resource.data.keys().hasOnly(['completedLessons'])
+          && request.resource.data.completedLessons is list
+          && request.resource.data.completedLessons.size() <= 250;
+      }
+      allow get: if owner();
+      allow create: if owner() && validProgress();
+      allow update: if owner() && validProgress()
+        && request.resource.data.completedLessons.hasAll(resource.data.completedLessons);
+    }
+  }
+}

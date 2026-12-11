@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import App from './App.jsx';
 import Home from './Home.jsx';
+import useLessonProgress from './useLessonProgress.js';
 import { loadSettings, saveSettings } from './books.js';
 
 // Top level: home screen (books, play vs Stockfish, settings) or the trainer.
@@ -8,6 +9,8 @@ export default function Root() {
   const [view, setView] = useState('home'); // home | course | play
   const [game, setGame] = useState({ color: 'w', level: 1, n: 0 });
   const [settings, setSettings] = useState(loadSettings);
+  const lessonProgress = useLessonProgress();
+  const goHome = () => setView('home');
 
   const updateSettings = (patch) => {
     const s = { ...settings, ...patch };
@@ -20,7 +23,17 @@ export default function Root() {
     setView('play');
   };
 
-  if (view === 'course') return <App key="course" settings={settings} onHome={() => setView('home')} />;
+  if (view === 'course') return (
+    <App
+      key={lessonProgress.uid || 'guest'}
+      settings={settings}
+      currentLesson={lessonProgress.currentLesson}
+      progress={lessonProgress.progress}
+      onLessonChange={lessonProgress.selectLesson}
+      onComplete={lessonProgress.addProgress}
+      onHome={goHome}
+    />
+  );
   if (view === 'play')
     return (
       <App
@@ -38,6 +51,7 @@ export default function Root() {
       onCourse={() => setView('course')}
       onPlay={newGame}
       lastGame={game}
+      lessonProgress={lessonProgress}
     />
   );
 }

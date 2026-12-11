@@ -7,21 +7,13 @@ import { getEngine, LEVELS } from './engine.js';
 import { speak, stopSpeaking, listVoices, onVoicesReady, COACHES } from './voice.js';
 import { REACTIONS, MESSAGES, pick } from './phrases.js';
 import { openingTips } from './tips.js';
-import { DEFAULT_SETTINGS, themeOf } from './books.js';
+import { DEFAULT_SETTINGS, themeOf, CHESSLY_LINKS } from './books.js';
 
 const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const SILENT_KINDS = new Set(['engine']);
 import './App.css';
 
 const LESSONS = allLessons();
-const PROGRESS_KEY = 'chess-coach-progress';
-const loadProgress = () => {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]'));
-  } catch {
-    return new Set();
-  }
-};
 
 const toUci = (m) => m.from + m.to + (m.promotion || '');
 const sameMove = (a, b) => a.slice(0, 4) === b.slice(0, 4) && (a[4] || 'q') === (b[4] || 'q');
@@ -81,12 +73,19 @@ function freeGameLesson({ color, level }) {
   };
 }
 
-export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHome, onNewGame }) {
+export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, currentLesson, progress, onLessonChange, onComplete, onHome, onNewGame }) {
   const engine = useMemo(() => getEngine(), []);
-  const [lessonId, setLessonId] = useState(() => localStorage.getItem('chess-coach-current') || LESSONS[0].id);
+  const [lessonId, setLessonId] = useState(() => currentLesson || LESSONS[0].id);
   const freeLesson = useMemo(() => (freePlay ? freeGameLesson(freePlay) : null), [freePlay]);
   const lesson = freeLesson || LESSONS.find((l) => l.id === lessonId) || LESSONS[0];
   const theme = themeOf(settings);
+  // Sidebar: one chapter open at a time (the current lesson's chapter, until you open another).
+  const [openChapter, setOpenChapter] = useState(lesson.chapterId);
+  const [prevChapter, setPrevChapter] = useState(lesson.chapterId);
+  if (prevChapter !== lesson.chapterId) {
+    setPrevChapter(lesson.chapterId);
+    setOpenChapter(lesson.chapterId);
+  }
   const playerColor = lesson.playerColor === 'black' ? 'b' : 'w';
 
   const gameRef = useRef(new Chess(lesson.fen));
@@ -99,7 +98,6 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
   const [selected, setSelected] = useState(null);
   const [arrows, setArrows] = useState([]);
   const [lastMove, setLastMove] = useState(null);
-  const [progress, setProgress] = useState(loadProgress);
   const solIdx = useRef(0);
   const runId = useRef(0);
   const preAnalysis = useRef(null); // { fen, promise } for the position before the player's move
@@ -153,15 +151,6 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
     [talk]
   );
 
-  const markDone = useCallback((id) => {
-    setProgress((p) => {
-      const n = new Set(p);
-      n.add(id);
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify([...n]));
-      return n;
-    });
-  }, []);
-
   const prefetchAnalysis = useCallback(
     (f) => {
       preAnalysis.current = { fen: f, promise: engine.analyze(f, 12) };
@@ -191,7 +180,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
       setHintSquare(null);
       hintLevel.current = 0;
       talk(l.intro, true);
-      if (!l.free) localStorage.setItem('chess-coach-current', l.id);
+      if (!l.free) onLessonChange(l.id);
       if (l.type === 'play') {
         const me = l.playerColor === 'black' ? 'b' : 'w';
         // Playing Black from a position where White is to move: Stockfish opens.
@@ -199,7 +188,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
         else prefetchAnalysis(g.fen());
       }
     },
-    [prefetchAnalysis, talk]
+    [onLessonChange, prefetchAnalysis, talk]
   );
 
   useEffect(() => {
@@ -213,9 +202,12 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
 
   const succeed = useCallback(() => {
     setStatus('solved');
-    if (!lesson.free) markDone(lesson.id);
+    if (!lesson.free) onComplete([lesson.id]);
     say(lesson.success, 'success');
-  }, [lesson, markDone, say]);
+    const ch = COURSE.find((c) => c.id === lesson.chapterId);
+    if (ch && ch.lessons[ch.lessons.length - 1].id === lesson.id && CHESSLY_LINKS[ch.id])
+      say("🎓 Chapter finished! For more, open Levy's own lessons for this chapter (link in the lesson list).", 'hint', null);
+  }, [lesson, onComplete, say]);
 
   const applyMove = (uci) => {
     const g = gameRef.current;
@@ -658,20 +650,35 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, onHo
             {progress.size} / {LESSONS.length} lessons done
           </div>
         )}
-        {!freePlay && COURSE.map((ch) => (
-          <div key={ch.id} className={`chapter ${ch.lessons.length ? '' : 'locked'}`}>
-            <div className="chapter-title" title={ch.summary}>
-              {ch.title}
-            </div>
-            {ch.lessons.length === 0 && <div className="soon">Coming soon</div>}
-            {ch.lessons.map((l) => (
+        {!freePlay && COURSE.map((ch) => {
+          const open = openChapter === ch.id;
+          const nDone = ch.lessons.filter((l) => progress.has(l.id)).length;
+          return (
+          <div key={ch.id} className={`chapter ${ch.lessons.length ? '' : 'locked'} ${open ? 'open' : ''}`}>
+            <button
+              className="chapter-title"
+              title={ch.summary}
+              disabled={!ch.lessons.length}
+              onClick={() => setOpenChapter(open ? null : ch.id)}
+            >
+              <span className="chev">{ch.lessons.length ? (open ? '▾' : '▸') : ''}</span>
+              <span className="ch-name">{ch.title}</span>
+              <span className="ch-count">{ch.lessons.length ? `${nDone}/${ch.lessons.length}` : 'soon'}</span>
+            </button>
+            {open && ch.lessons.map((l) => (
               <button key={l.id} className={`lesson-btn ${l.id === lesson.id ? 'active' : ''}`} onClick={() => { setLessonId(l.id); setMobileMenuOpen(false); }}>
                 <span className="tick">{progress.has(l.id) ? '✔' : l.type === 'play' ? '⚔' : '◇'}</span>
                 {l.title}
               </button>
             ))}
+            {(open || !ch.lessons.length) && CHESSLY_LINKS[ch.id] && (
+              <a className="chessly-link" href={CHESSLY_LINKS[ch.id]} target="_blank" rel="noreferrer">
+                🎓 Levy's own lessons for this chapter ↗
+              </a>
+            )}
           </div>
-        ))}
+          );
+        })}
       </aside>
 
       <main className="board-area">

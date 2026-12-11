@@ -6,14 +6,6 @@ import { COACHES } from './voice.js';
 
 const LESSONS = allLessons();
 
-function readProgress() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem('chess-coach-progress') || '[]'));
-  } catch {
-    return new Set();
-  }
-}
-
 // A tiny 4x4 board preview for a colour theme.
 function MiniBoard({ theme }) {
   return (
@@ -25,12 +17,12 @@ function MiniBoard({ theme }) {
   );
 }
 
-export default function Home({ settings, onSettings, onCourse, onPlay, lastGame }) {
+export default function Home({ settings, onSettings, onCourse, onPlay, lastGame, lessonProgress }) {
   const [color, setColor] = useState(lastGame.color);
   const [level, setLevel] = useState(lastGame.level);
-  const progress = readProgress();
-  const done = LESSONS.filter((l) => progress.has(l.id)).length;
-  const current = LESSONS.find((l) => l.id === localStorage.getItem('chess-coach-current'));
+  const { account, progress, currentLesson, configured, authPending, authError, changeAccount, syncError, syncStatus, retrySync } = lessonProgress;
+  const done = progress.size;
+  const current = LESSONS.find((l) => l.id === currentLesson);
   const coach = COACHES.find((c) => c.id === localStorage.getItem('chess-coach-coach')) || COACHES[0];
 
   return (
@@ -42,6 +34,8 @@ export default function Home({ settings, onSettings, onCourse, onPlay, lastGame 
           <p>Hi! I am {coach.name}. Pick a book to practice, or play a game against Stockfish.</p>
         </div>
       </header>
+
+      <a className="progress-link" href="#lesson-progress">{account ? 'My progress' : 'Sign in to sync progress'}</a>
 
       <h2>📚 Learn from your books</h2>
       <div className="shelf">
@@ -101,6 +95,22 @@ export default function Home({ settings, onSettings, onCourse, onPlay, lastGame 
           <button className="primary big" onClick={() => onPlay(color, level)}>
             Play ➜
           </button>
+        </section>
+
+        <section className="panel" id="lesson-progress">
+          <h2>📁 Lesson Progress</h2>
+          <div className="account-actions">
+            {account && <p className="panel-note">Signed in as {account.displayName || account.email}</p>}
+            <button className="primary" disabled={!configured || authPending} onClick={changeAccount}>
+              {account ? 'Sign out' : 'Sign in with Google'}
+            </button>
+            {!configured && <p className="panel-note">Google sign-in needs Firebase setup. Guest play is available.</p>}
+            {!account && configured && <p className="panel-note">Sign in to sync your saved lessons across devices.</p>}
+            {(authError || syncError || syncStatus) && (
+              <p className="panel-note" role="status">{authError || syncError || syncStatus}</p>
+            )}
+            {syncError && <button className="home-btn" onClick={retrySync}>Retry sync</button>}
+          </div>
         </section>
 
         <section className="panel">

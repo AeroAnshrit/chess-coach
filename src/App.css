@@ -14,8 +14,15 @@
 }
 .sidebar h1 { font-size: 22px; margin: 0 0 4px 6px; }
 .progress-line { color: #9e9b97; font-size: 13px; margin: 0 0 14px 6px; }
-.chapter { margin-bottom: 14px; }
-.chapter-title { font-weight: 700; font-size: 13px; color: #bab7b3; padding: 4px 6px; text-transform: uppercase; letter-spacing: .3px; }
+.chapter { margin-bottom: 2px; }
+.chapter.open { margin-bottom: 10px; }
+.chapter-title { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: none; text-align: left; cursor: pointer; font-weight: 700; font-size: 13px; color: #bab7b3; padding: 8px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: .3px; font-family: inherit; }
+button.chapter-title:hover:not(:disabled) { background: #2c2a27; color: #fff; }
+button.chapter-title:disabled { cursor: default; }
+.chapter.open > .chapter-title { color: #fff; }
+.chev { width: 12px; color: #81b64c; flex-shrink: 0; }
+.ch-name { flex: 1; }
+.ch-count { font-size: 11px; color: #8b8884; font-weight: 600; text-transform: none; }
 .chapter.locked .chapter-title { color: #6c6965; }
 .soon { font-size: 12px; color: #6c6965; padding: 0 6px; }
 .lesson-btn {
@@ -141,6 +148,9 @@
 .mini-board { display: grid; grid-template-columns: repeat(4, 12px); grid-template-rows: repeat(4, 12px); border-radius: 3px; overflow: hidden; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 6px 0; cursor: pointer; }
 
+
+.account-actions button:disabled { opacity: .55; cursor: default; }
+
 /* Keep the whole board and the coach controls within reach on narrow screens. */
 .mobile-trainer-nav { display: none; }
 
@@ -202,3 +212,8 @@
   .home .primary, .seg button { min-height: 44px; }
   .themes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 }
+
+.chessly-link { display: block; margin: 4px 6px 2px 28px; font-size: 12px; color: #81b64c; text-decoration: none; }
+.chessly-link:hover { text-decoration: underline; color: #a3d16e; }
+
+.progress-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: #9acd66; font-weight: 600; }
