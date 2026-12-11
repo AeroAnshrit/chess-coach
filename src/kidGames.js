@@ -92,3 +92,20 @@ export const mv = (before, m) => uci(before, m)[0];
 export const gm = (n, ply) => KID_GAMES.find((g) => g.n === n).moves.split(' ').slice(0, ply).join(' ');
 // Plies `from`..`to` of game n, as UCI (the moves played in a drill).
 export const gline = (n, from, to) => uci(gm(n, from), KID_GAMES.find((g) => g.n === n).moves.split(' ').slice(from, to).join(' '));
+
+// Lesson builders (Black is the player). Moves are SAN; they become UCI here.
+export const any = (id, title, before, accept, rest) => ({
+  id, title, type: 'puzzle', goal: 'any', playerColor: 'black', setup: setup(before),
+  accept: Object.fromEntries(Object.entries(accept).map(([san, text]) => [mv(before, san), text])),
+  ...(rest.wrong ? { wrong: Object.fromEntries(Object.entries(rest.wrong).map(([san, text]) => [mv(before, san), text])) } : {}),
+  intro: rest.intro, hint: rest.hint, success: rest.success,
+});
+export const line = (id, title, before, moves, notes, rest) => ({
+  id, title, type: 'puzzle', goal: 'line', playerColor: 'black', setup: setup(before),
+  solution: uci(before, moves), notes, ...rest,
+});
+export const drill = (id, title, n, from, to, notes, rest) => ({
+  id, title, type: 'puzzle', goal: 'line', playerColor: 'black', setup: setup(gm(n, from)),
+  solution: gline(n, from, to), notes, ...rest,
+});
+

@@ -1,21 +1,6 @@
 // King's Indian course, Chapter 2: The Classical Variation (Games 5–15).
 // Positions are the book's games and side lines (checked with chess.js and Stockfish); explanations are our own words.
-import { gameLink, uci, setup, mv, gm, gline } from './kidGames.js';
-
-const any = (id, title, before, accept, rest) => ({
-  id, title, type: 'puzzle', goal: 'any', playerColor: 'black', setup: setup(before),
-  accept: Object.fromEntries(Object.entries(accept).map(([san, text]) => [mv(before, san), text])),
-  ...(rest.wrong ? { wrong: Object.fromEntries(Object.entries(rest.wrong).map(([san, text]) => [mv(before, san), text])) } : {}),
-  intro: rest.intro, hint: rest.hint, success: rest.success,
-});
-const line = (id, title, before, moves, notes, rest) => ({
-  id, title, type: 'puzzle', goal: 'line', playerColor: 'black', setup: setup(before),
-  solution: uci(before, moves), notes, ...rest,
-});
-const drill = (id, title, n, from, to, notes, rest) => ({
-  id, title, type: 'puzzle', goal: 'line', playerColor: 'black', setup: setup(gm(n, from)),
-  solution: gline(n, from, to), notes, ...rest,
-});
+import { gameLink, gm, any, line, drill } from './kidGames.js';
 
 const BEKKER = `${gm(5, 48)} Qc2 Rc8 Na7 Rb8 Nb5 Rc8 Na7 Ra8 Nb5 Bf6 Bd2 g4 fxg4 hxg4 hxg4 Bh4 Nxc7 Nxc7 Rxc7 Bxa4 Rxg7+ Kxg7 Qb2 Rc8 Rc1`;
 const NAKA_BE3 = `${gm(7, 51)} Nxe4 fxe4 Rf1+ Kg2`;

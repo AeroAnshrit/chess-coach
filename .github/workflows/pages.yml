@@ -39,3 +39,6 @@ jobs:
           path: dist
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          # The voice clips make the site large (~0.6 GB); the default 10-minute wait is too short.
+          timeout: 1800000
