@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { BOOKS, BOARD_THEMES } from './books.js';
-import { allLessons } from './lessons.js';
+import { allLessons, COURSES } from './lessons.js';
 import { LEVELS } from './engine.js';
 import { COACHES } from './voice.js';
 
-const LESSONS = allLessons();
+const LESSONS = Object.fromEntries(Object.keys(COURSES).map((b) => [b, allLessons(b)]));
 
 // A tiny 4x4 board preview for a colour theme.
 function MiniBoard({ theme }) {
@@ -17,12 +17,10 @@ function MiniBoard({ theme }) {
   );
 }
 
-export default function Home({ settings, onSettings, onCourse, onPlay, lastGame, lessonProgress, onPlayOnline }) {
+export default function Home({ settings, onSettings, onCourse, onPlay, onPlayFriend, lastGame, lessonProgress, onPlayOnline }) {
   const [color, setColor] = useState(lastGame.color);
   const [level, setLevel] = useState(lastGame.level);
-  const { account, progress, currentLesson, configured, authPending, authError, changeAccount, syncError, syncStatus, retrySync } = lessonProgress;
-  const done = progress.size;
-  const current = LESSONS.find((l) => l.id === currentLesson);
+  const { account, progress, currentLessons, configured, authPending, authError, changeAccount, syncError, syncStatus, retrySync } = lessonProgress;
   const coach = COACHES.find((c) => c.id === localStorage.getItem('chess-coach-coach')) || COACHES[0];
 
   return (
@@ -40,21 +38,26 @@ export default function Home({ settings, onSettings, onCourse, onPlay, lastGame,
       <h2>📚 Learn from your books</h2>
       <div className="shelf">
         {BOOKS.map((b) => (
-          <div key={b.id} className={`book ${b.course ? '' : 'soon'}`}>
+          (() => {
+          const lessons = LESSONS[b.id]?.length ? LESSONS[b.id] : null;
+          const done = lessons ? lessons.filter((l) => progress.has(l.id)).length : 0;
+          const current = lessons?.find((l) => l.id === currentLessons[b.id]);
+          return (
+          <div key={b.id} className={`book ${lessons ? '' : 'soon'}`}>
             <img src={b.cover} alt={b.title} />
             <div className="book-info">
               <div className="book-title">{b.title}</div>
               <div className="book-author">{b.author}</div>
               <div className="book-level">{b.level}</div>
-              {b.course ? (
+              {lessons ? (
                 <>
                   <div className="cp-bar">
-                    <div className="cp-fill" style={{ width: `${(done / LESSONS.length) * 100}%` }} />
+                    <div className="cp-fill" style={{ width: `${(done / lessons.length) * 100}%` }} />
                   </div>
                   <div className="book-progress">
-                    {done} / {LESSONS.length} lessons
+                    {done} / {lessons.length} lessons
                   </div>
-                  <button className="primary" onClick={onCourse}>
+                  <button className="primary" onClick={() => onCourse(b.id)}>
                     {done ? 'Continue' : 'Start'} ➜
                   </button>
                   {current && <div className="book-next">Next up: {current.title}</div>}
@@ -64,6 +67,8 @@ export default function Home({ settings, onSettings, onCourse, onPlay, lastGame,
               )}
             </div>
           </div>
+          );
+          })()
         ))}
       </div>
 
@@ -95,6 +100,12 @@ export default function Home({ settings, onSettings, onCourse, onPlay, lastGame,
           <button className="primary big" onClick={() => onPlay(color, level)}>
             Play ➜
           </button>
+        </section>
+
+        <section className="panel">
+          <h2>♟ Play a Friend</h2>
+          <p className="panel-note">Take turns on this device. White moves first.</p>
+          <button className="primary big" onClick={onPlayFriend}>Play a Friend</button>
         </section>
 
         {configured && (

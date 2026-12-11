@@ -2,6 +2,7 @@
 // Lesson text is written fresh for this app (practice-first), not copied from the book.
 //
 import { Chess } from 'chess.js';
+import { KID_COURSE } from './kid.js';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -1561,7 +1562,7 @@ export const COURSE = [
         type: 'puzzle',
         goal: 'line',
         setup: [],
-        solution: ['e2e4', 'e7e5', 'b1c3', 'b8c6', 'f1c4', 'f8c5', 'd1g4', 'g8f6', 'g4g7'],
+        solution: ['e2e4', 'e7e5', 'b1c3', 'b8c6', 'f1c4', 'f8c5', 'd1g4', 'g8f6', 'g4g7', 'h8g8', 'g7f7'],
         notes: [
           '1.e4.',
           '...e5.',
@@ -1572,6 +1573,8 @@ export const COURSE = [
           '4.Qg4! It attacks the pawn on g7. White scores about 63% here.',
           '...Nf6?? A natural move that attacks your queen, but it does NOT defend g7.',
           'Qxg7! You win a pawn and attack the rook on h8. Black\'s position is falling apart.',
+          '...Rg8: the rook escapes and attacks your queen. It looks like Black is fine now...',
+          'Qxf7# checkmate! Your bishop on c4 protects the queen, and Black\'s own queen blocks d8. (Careful: the "safe" retreat Qh6? actually loses the queen after ...Bxf2+ and ...Rg6.)',
         ],
         intro:
           'Another Vienna weapon. If Black copies your moves with ...Nc6 and ...Bc5, there is a strong trick only four moves in. Play White and follow the line.',
@@ -2481,8 +2484,13 @@ function fenFromSetup(fen, moves) {
   return g.fen();
 }
 
-export function allLessons() {
-  return COURSE.flatMap((ch) =>
+// Every book with playable lessons, by the book id used in books.js.
+export const COURSES = { 'how-to-win': COURSE, kid: KID_COURSE };
+
+// One book's lessons in order, or every book's (for the verify and voice scripts).
+export function allLessons(book) {
+  const chapters = book ? COURSES[book] : Object.values(COURSES).flat();
+  return chapters.flatMap((ch) =>
     ch.lessons.map((l) => ({ ...l, fen: fenFromSetup(l.fen || START, l.setup || []), chapterId: ch.id }))
   );
 }

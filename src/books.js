@@ -1,4 +1,4 @@
-// The book shelf on the home screen. `course: true` opens the playable lessons.
+// The book shelf on the home screen. A book opens as a course when lessons.js has lessons for its id.
 export const BOOKS = [
   {
     id: 'how-to-win',
@@ -6,7 +6,6 @@ export const BOOKS = [
     author: 'Anshrit Singh',
     level: 'Beginner',
     cover: `${import.meta.env.BASE_URL}covers/how-to-play-chess.png`,
-    course: true,
   },
   {
     id: 'next-level',
@@ -17,10 +16,10 @@ export const BOOKS = [
   },
   {
     id: 'logical',
-    title: 'Logical Chess: Move by Move',
-    author: 'Irving Chernev',
+    title: 'Play Chess Logically',
+    author: 'Anshrit Singh',
     level: 'Beginner–Intermediate',
-    cover: `${import.meta.env.BASE_URL}covers/logical.jpg`,
+    cover: `${import.meta.env.BASE_URL}covers/play-chess-logically.png`,
   },
   {
     id: 'kid',

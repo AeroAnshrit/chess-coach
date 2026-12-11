@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { importGuestProgress, mergeProgress, readCurrentLesson, readProgress, writeCurrentLesson } from './progress.js';
+import { importGuestProgress, mergeProgress, readCurrentLessons, readProgress, writeCurrentLesson } from './progress.js';
 
 const configured = [
   import.meta.env.VITE_FIREBASE_API_KEY,
@@ -12,7 +12,7 @@ export default function useLessonProgress() {
   const [client, setClient] = useState(null);
   const [account, setAccount] = useState(null);
   const [progress, setProgress] = useState(() => readProgress());
-  const [currentLesson, setCurrentLesson] = useState(() => readCurrentLesson());
+  const [currentLessons, setCurrentLessons] = useState(() => readCurrentLessons());
   const [authPending, setAuthPending] = useState(configured);
   const [authError, setAuthError] = useState('');
   const [syncError, setSyncError] = useState('');
@@ -36,7 +36,7 @@ export default function useLessonProgress() {
         const nextUid = user?.uid;
         activeUid.current = nextUid;
         setProgress(nextUid ? importGuestProgress(nextUid) : readProgress());
-        setCurrentLesson(readCurrentLesson(nextUid));
+        setCurrentLessons(readCurrentLessons(nextUid));
         setSyncError('');
         setSyncStatus(nextUid ? 'Syncing progress…' : '');
         setAccount(user);
@@ -82,9 +82,10 @@ export default function useLessonProgress() {
     return updated;
   }, [uid, pushProgress]);
 
-  const selectLesson = useCallback((id) => {
-    writeCurrentLesson(id, uid);
-    setCurrentLesson(id);
+  // Each book remembers its own current lesson.
+  const selectLesson = useCallback((id, book = 'how-to-win') => {
+    writeCurrentLesson(id, uid, book);
+    setCurrentLessons((c) => ({ ...c, [book]: id }));
   }, [uid]);
 
   async function changeAccount() {
@@ -104,7 +105,7 @@ export default function useLessonProgress() {
   }
 
   return {
-    progress, currentLesson, addProgress, selectLesson, uid,
+    progress, currentLessons, currentLesson: currentLessons['how-to-win'], addProgress, selectLesson, uid,
     account, configured, authPending, authError, changeAccount,
     syncError, syncStatus,
     retrySync: () => {

@@ -22,13 +22,18 @@ export function mergeProgress(ids, uid) {
   return progress;
 }
 
-export function readCurrentLesson(uid) {
-  return localStorage.getItem(keyFor(CURRENT_LESSON_KEY, uid));
+export const COURSE_BOOKS = ['how-to-win', 'kid'];
+const currentKey = (book) => (book && book !== 'how-to-win' ? `${CURRENT_LESSON_KEY}-${book}` : CURRENT_LESSON_KEY);
+
+export function readCurrentLesson(uid, book) {
+  return localStorage.getItem(keyFor(currentKey(book), uid));
 }
 
-export function writeCurrentLesson(id, uid) {
-  localStorage.setItem(keyFor(CURRENT_LESSON_KEY, uid), id);
+export function writeCurrentLesson(id, uid, book) {
+  localStorage.setItem(keyFor(currentKey(book), uid), id);
 }
+
+export const readCurrentLessons = (uid) => Object.fromEntries(COURSE_BOOKS.map((b) => [b, readCurrentLesson(uid, b)]));
 
 export function importGuestProgress(uid) {
   const guestProgress = readProgress();
@@ -38,7 +43,9 @@ export function importGuestProgress(uid) {
 
   const progress = mergeProgress(guestProgress, uid);
   localStorage.setItem(GUEST_IMPORT_OWNER_KEY, uid);
-  const guestLesson = readCurrentLesson();
-  if (guestLesson && !readCurrentLesson(uid)) writeCurrentLesson(guestLesson, uid);
+  for (const book of COURSE_BOOKS) {
+    const guestLesson = readCurrentLesson(undefined, book);
+    if (guestLesson && !readCurrentLesson(uid, book)) writeCurrentLesson(guestLesson, uid, book);
+  }
   return progress;
 }

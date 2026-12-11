@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
 import { useChessboardTaps } from './useChessboardTaps.js';
-import { COURSE, allLessons } from './lessons.js';
+import { COURSES, allLessons } from './lessons.js';
 import { getEngine, LEVELS } from './engine.js';
 import { speak, stopSpeaking, listVoices, onVoicesReady, COACHES } from './voice.js';
 import { REACTIONS, MESSAGES, pick } from './phrases.js';
@@ -13,7 +13,7 @@ const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen'
 const SILENT_KINDS = new Set(['engine']);
 import './App.css';
 
-const LESSONS = allLessons();
+const LESSONS_BY_BOOK = Object.fromEntries(Object.keys(COURSES).map((b) => [b, allLessons(b)]));
 
 const toUci = (m) => m.from + m.to + (m.promotion || '');
 const sameMove = (a, b) => a.slice(0, 4) === b.slice(0, 4) && (a[4] || 'q') === (b[4] || 'q');
@@ -73,8 +73,10 @@ function freeGameLesson({ color, level }) {
   };
 }
 
-export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, currentLesson, progress, onLessonChange, onComplete, onHome, onNewGame }) {
+export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, book = 'how-to-win', currentLesson, progress, onLessonChange, onComplete, onHome, onNewGame }) {
   const engine = useMemo(() => getEngine(), []);
+  const COURSE = COURSES[book];
+  const LESSONS = LESSONS_BY_BOOK[book];
   const [lessonId, setLessonId] = useState(() => currentLesson || LESSONS[0].id);
   const freeLesson = useMemo(() => (freePlay ? freeGameLesson(freePlay) : null), [freePlay]);
   const lesson = freeLesson || LESSONS.find((l) => l.id === lessonId) || LESSONS[0];
@@ -205,9 +207,12 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, curr
     if (!lesson.free) onComplete([lesson.id]);
     say(lesson.success, 'success');
     const ch = COURSE.find((c) => c.id === lesson.chapterId);
-    if (ch && ch.lessons[ch.lessons.length - 1].id === lesson.id && CHESSLY_LINKS[ch.id])
+    const last = ch && ch.lessons[ch.lessons.length - 1].id === lesson.id;
+    if (last && CHESSLY_LINKS[ch.id])
       say("🎓 Chapter finished! For more, open Levy's own lessons for this chapter (link in the lesson list).", 'hint', null);
-  }, [lesson, onComplete, say]);
+    else if (last && ch.links)
+      say('🎓 Chapter finished! Replay the complete games from this chapter: the links are in the lesson list.', 'hint', null);
+  }, [lesson, onComplete, say, COURSE]);
 
   const applyMove = (uci) => {
     const g = gameRef.current;
@@ -257,6 +262,11 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, curr
 
     // goal: line (notes[i] explains solution[i])
     const expected = lesson.solution[solIdx.current];
+    // Any checkmate ends a line, even if it is not the book's mating move.
+    if (!sameMove(toUci(move), expected) && gameRef.current.isCheckmate()) {
+      say(`✔ ${move.san} is checkmate! (The book's move was also mate.)`, 'good');
+      return succeed();
+    }
     if (!sameMove(toUci(move), expected)) return explainWrong(move, fenBefore, true, revert);
     const myNote = lesson.notes?.[solIdx.current];
     solIdx.current++;
@@ -647,7 +657,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, curr
           </div>
         ) : (
           <div className="progress-line">
-            {progress.size} / {LESSONS.length} lessons done
+            {LESSONS.filter((l) => progress.has(l.id)).length} / {LESSONS.length} lessons done
           </div>
         )}
         {!freePlay && COURSE.map((ch) => {
@@ -675,6 +685,14 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, curr
               <a className="chessly-link" href={CHESSLY_LINKS[ch.id]} target="_blank" rel="noreferrer">
                 🎓 Levy's own lessons for this chapter ↗
               </a>
+            )}
+            {open && ch.links && (
+              <div className="game-links">
+                <div className="game-links-title">📖 Full games from this chapter</div>
+                {ch.links.map((g) => (
+                  <a key={g.url} className="chessly-link" href={g.url} target="_blank" rel="noreferrer">{g.label} ↗</a>
+                ))}
+              </div>
             )}
           </div>
           );

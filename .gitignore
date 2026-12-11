@@ -27,5 +27,6 @@ dist-ssr
 .claude/
 .env
 .env.*
+
 !.env.example
 .firebase/

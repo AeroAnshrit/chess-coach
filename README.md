@@ -65,8 +65,8 @@ Lesson text is written in our own words. Positions come from the book's diagrams
 
 ## Roadmap
 1. ✅ Board, Stockfish opponent, move grading, eval bar, hints, take-back, progress saving
-2. ✅ Basics + Chapters 1–7, coaches Mira and Kai (pick in the app) (browser voice, `src/voice.js`; picture `public/coach.jpg`)
-3. ⬜ Chapters 8–15 (one chapter at a time)
+2. ✅ Basics + Chapters 1–15 (145 lessons), coaches Mira and Kai (pick in the app) (browser voice, `src/voice.js`; picture `public/coach.jpg`)
+3. ✅ Each chapter links to Levy's own free companion lessons on Chessly
 4. ⬜ MCP server so Claude/Codex can see the board and coach live in chat
 5. ⬜ Game review: replay a finished game with the coach explaining the 3 biggest mistakes
-6. ⬜ King's Indian Defence opening trainer
+6. 🟡 King's Indian Defence (Sam Collins, Move by Move): second course in `src/kid.js`, all 29 games in `src/kidGames.js` (checked with chess.js) with Lichess replay links. Chapters 1–2 done (40 lessons); Chapters 3–6 next

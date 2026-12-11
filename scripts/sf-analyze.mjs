@@ -41,7 +41,8 @@ export function analyze(fen, d = depth) {
   });
 }
 
-if (args.length) {
+// Only act as a command-line tool when run directly (not when imported by another script).
+if (args.length && (process.argv[1] || '').split(String.fromCharCode(92)).join('/').endsWith('scripts/sf-analyze.mjs')) {
   for (const fen of args) {
     const r = await analyze(fen);
     console.log(`${r.score.padEnd(8)} ${r.line}   [${fen}]`);
