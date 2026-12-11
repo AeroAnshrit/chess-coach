@@ -2491,6 +2491,6 @@ export const COURSES = { 'how-to-win': COURSE, kid: KID_COURSE };
 export function allLessons(book) {
   const chapters = book ? COURSES[book] : Object.values(COURSES).flat();
   return chapters.flatMap((ch) =>
-    ch.lessons.map((l) => ({ ...l, fen: fenFromSetup(l.fen || START, l.setup || []), chapterId: ch.id }))
+    ch.lessons.map((l) => ({ ...l, startFen: l.fen || START, fen: fenFromSetup(l.fen || START, l.setup || []), chapterId: ch.id }))
   );
 }

@@ -4,6 +4,7 @@
 import { gameLink, uci, setup, mv } from './kidGames.js';
 import { CH2 } from './kid2.js';
 import { CH3 } from './kid3.js';
+import { CH4 } from './kid4.js';
 
 // ---- Chapter 1 positions ----
 const FIAN = 'd4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O Nc6 Nc3 e5';
@@ -312,7 +313,7 @@ export const KID_COURSE = [
   CH1,
   CH2,
   CH3,
-  soon('kid-ch4', 'Ch 4: Systems with h2-h3', 'The Makogonov and related lines with h3.', [21, 22, 23, 24]),
+  CH4,
   soon('kid-ch5', 'Ch 5: Systems with Be2', 'Averbakh and other Be2 setups.', [25, 26]),
   soon('kid-ch6', 'Ch 6: Other Lines', 'The Four Pawns Attack and other tries.', [27, 28, 29]),
 ];

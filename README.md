@@ -69,4 +69,4 @@ Lesson text is written in our own words. Positions come from the book's diagrams
 3. ✅ Each chapter links to Levy's own free companion lessons on Chessly
 4. ⬜ MCP server so Claude/Codex can see the board and coach live in chat
 5. ⬜ Game review: replay a finished game with the coach explaining the 3 biggest mistakes
-6. 🟡 King's Indian Defence (Sam Collins, Move by Move): second course in `src/kid.js`, all 29 games in `src/kidGames.js` (checked with chess.js) with Lichess replay links. Chapters 1–3 done (56 lessons); Chapters 4–6 next
+6. 🟡 King's Indian Defence (Sam Collins, Move by Move): second course in `src/kid.js`, all 29 games in `src/kidGames.js` (checked with chess.js) with Lichess replay links. Chapters 1–4 done (67 lessons); Chapters 5–6 next. Puzzles replay the moves that lead to their position first (with Skip)

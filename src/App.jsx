@@ -161,10 +161,53 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, book
     [engine]
   );
 
+  // Before a puzzle, replay the moves that lead to its position (from the book's game), so you see how it arose.
+  const [replay, setReplay] = useState(null); // { san, n, total } while replaying
+  const skipReplay = useRef(null);
+  const REPLAY_MIN = 4; // shorter setups are obvious; start straight away
+  const REPLAY_MS = 450;
+
   // Load / reset a lesson.
   const startLesson = useCallback(
-    (l) => {
+    (l, { replayMoves = true } = {}) => {
       runId.current++;
+      const myRun = runId.current;
+      const moves = l.setup || [];
+      if (replayMoves && l.type === 'puzzle' && moves.length >= REPLAY_MIN) {
+        const g = new Chess(l.startFen);
+        gameRef.current = g;
+        setFen(g.fen());
+        setStatus('replaying');
+        setThinking(false);
+        setSelected(null);
+        setArrows([]);
+        setLastMove(null);
+        setHintSquare(null);
+        setMessages([{ text: '▶ Showing how this position arose. Watch the moves, or press Skip.', kind: 'hint', id: Math.random() }]);
+        let i = 0;
+        let timer;
+        const finish = () => {
+          clearTimeout(timer);
+          skipReplay.current = null;
+          setReplay(null);
+          if (runId.current === myRun) startLesson(l, { replayMoves: false });
+        };
+        skipReplay.current = finish;
+        const step = () => {
+          if (runId.current !== myRun) return;
+          if (i >= moves.length) return void (timer = setTimeout(finish, 600));
+          const m = moves[i];
+          const r = g.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
+          i++;
+          setFen(g.fen());
+          setLastMove([r.from, r.to]);
+          const no = Math.floor((g.history().length - 1) / 2) + 1;
+          setReplay({ san: r.color === 'w' ? `${no}.${r.san}` : `${no}...${r.san}`, n: i, total: moves.length });
+          timer = setTimeout(step, Math.min(REPLAY_MS, 10000 / moves.length)); // long games: about 10 s in total
+        };
+        timer = setTimeout(step, 400);
+        return;
+      }
       const g = new Chess(l.fen);
       gameRef.current = g;
       solIdx.current = 0;
@@ -730,7 +773,10 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, book
           </div>
         </div>
         <div className="turn-line">
-          {status === 'solved'
+          {status === 'replaying'
+            ? <>How we got here: {replay ? `${replay.san} (${replay.n}/${replay.total})` : 'starting position'}{' '}
+                <button className="skip-btn" onClick={() => skipReplay.current?.()}>Skip ⏭</button></>
+            : status === 'solved'
             ? lesson.free
               ? 'You won!'
               : 'Lesson complete!'
@@ -844,7 +890,7 @@ export default function App({ settings = DEFAULT_SETTINGS, freePlay = null, book
               ↶ Take back
             </button>
           )}
-          <button onClick={() => (lesson.free ? onNewGame(freePlay.color, freePlay.level) : startLesson(lesson))}>
+          <button onClick={() => (lesson.free ? onNewGame(freePlay.color, freePlay.level) : startLesson(lesson, { replayMoves: false }))}>
             {lesson.free ? '⟲ New game' : '⟲ Retry'}
           </button>
           {nextLesson && (
