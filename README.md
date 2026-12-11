@@ -34,11 +34,13 @@ After adding or changing lesson text, run `npm run voices` so Mira can say the n
 ## Optional Google sign-in
 
 1. Create or select a Firebase project on Spark, register a web app, and copy its API key, auth domain, project ID, and app ID into `.env.local` using `.env.example` as a template.
-2. Enable Google under Authentication → Sign-in method. Add `localhost` under Authentication → Settings → Authorized domains for local testing.
+2. Enable Google and Anonymous under Authentication → Sign-in method. Anonymous sessions let guests play online without a Google account. Add `localhost` under Authentication → Settings → Authorized domains for local testing.
 3. Create the default Cloud Firestore database and deploy the checked-in rules with `firebase deploy --only firestore:rules --project YOUR_PROJECT_ID`. A Firebase CLI installation and Google sign-in with project access are required.
 4. Restart Vite. Open Lesson Progress on the home screen and sign in with Google.
 
 The first account used on a browser imports its existing guest progress. Future progress in that account syncs automatically. Guest play works with or without Firebase configuration.
+
+Online matchmaking shows players active in the lobby or a game in the last minute.
 
 ## Deployment
 

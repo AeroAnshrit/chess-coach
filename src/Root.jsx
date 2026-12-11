@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import App from './App.jsx';
 import Home from './Home.jsx';
 import useLessonProgress from './useLessonProgress.js';
 import { loadSettings, saveSettings } from './books.js';
+
+const OnlineGame = lazy(() => import('./OnlineGame.jsx'));
 
 // Top level: home screen (books, play vs Stockfish, settings) or the trainer.
 export default function Root() {
@@ -34,6 +36,11 @@ export default function Root() {
       onHome={goHome}
     />
   );
+  if (view === 'online') return (
+    <Suspense fallback={<main className="online-game" role="status">Opening online chess…</main>}>
+      <OnlineGame settings={settings} onHome={goHome} />
+    </Suspense>
+  );
   if (view === 'play')
     return (
       <App
@@ -52,6 +59,7 @@ export default function Root() {
       onPlay={newGame}
       lastGame={game}
       lessonProgress={lessonProgress}
+      onPlayOnline={() => setView('online')}
     />
   );
 }

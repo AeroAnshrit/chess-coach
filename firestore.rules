@@ -1,9 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function ticketPath(uid) {
+      return /databases/$(database)/documents/onlineChessTickets/$(uid);
+    }
+    function gamePath(id) {
+      return /databases/$(database)/documents/onlineChessGames/$(id);
+    }
+    function signedIn() {
+      return request.auth != null;
+    }
+    function player(game, uid) {
+      return game.white == uid || game.black == uid;
+    }
+    function recentQueue(ticket) {
+      return ticket.matchId == null && ticket.waitingAt is timestamp
+        && ticket.waitingAt >= request.time - duration.value(60, 's');
+    }
+    function paired(uid, gameId) {
+      let old = get(ticketPath(uid)).data;
+      let next = getAfter(ticketPath(uid)).data;
+      return recentQueue(old) && next.matchId == gameId && next.waitingAt == null;
+    }
+
     match /chessProgress/{uid} {
       function owner() {
-        return request.auth != null && request.auth.uid == uid;
+        return signedIn() && request.auth.uid == uid;
       }
       function validProgress() {
         return request.resource.data.keys().hasOnly(['completedLessons'])
@@ -14,6 +36,60 @@ service cloud.firestore {
       allow create: if owner() && validProgress();
       allow update: if owner() && validProgress()
         && request.resource.data.completedLessons.hasAll(resource.data.completedLessons);
+    }
+
+    match /onlineChessTickets/{uid} {
+      function validFields(next) {
+        return next.keys().hasOnly(['matchId', 'seenAt', 'waitingAt']);
+      }
+      function ownTicket(next) {
+        return request.auth.uid == uid && validFields(next)
+          && (next.seenAt == request.time || next.seenAt == null)
+          && (next.waitingAt == null ||
+            (next.waitingAt == request.time && next.seenAt == request.time && next.matchId == null));
+      }
+      function assignedByMatch(next) {
+        let game = getAfter(gamePath(next.matchId)).data;
+        return validFields(next) && recentQueue(resource.data) && next.waitingAt == null
+          && next.seenAt == resource.data.seenAt && !exists(gamePath(next.matchId))
+          && player(game, uid) && player(game, request.auth.uid);
+      }
+
+      // These contain timestamps and app-scoped identifiers only.
+      allow read: if signedIn();
+      allow create: if signedIn() && ownTicket(request.resource.data) && request.resource.data.matchId == null;
+      allow update: if signedIn() && (
+        (ownTicket(request.resource.data) &&
+          (request.resource.data.matchId == null || request.resource.data.matchId == resource.data.matchId))
+        || (request.resource.data.matchId is string && assignedByMatch(request.resource.data))
+      );
+    }
+
+    match /onlineChessGames/{gameId} {
+      function firstPosition(game) {
+        return game.keys().hasOnly(['white', 'black', 'turn', 'moves', 'ply', 'resignedBy'])
+          && game.white is string && game.black is string && game.white != game.black
+          && player(game, request.auth.uid) && game.turn == game.white && game.ply == 0
+          && game.moves.size() == 0 && game.moves is map && game.resignedBy == null
+          && paired(game.white, gameId) && paired(game.black, gameId);
+      }
+      function validMove(old, next) {
+        let field = string(old.ply);
+        let newMoves = next.moves.diff(old.moves);
+        return old.turn == request.auth.uid &&
+          next.diff(old).affectedKeys().hasOnly(['turn', 'ply', 'moves']) &&
+          next.turn == (old.turn == old.white ? old.black : old.white) &&
+          next.ply == old.ply + 1 && next.ply <= 600 &&
+          newMoves.affectedKeys().hasOnly([field]) && newMoves.addedKeys().hasOnly([field]) &&
+          next.moves[field] is string && next.moves[field].matches('^[a-h][1-8][a-h][1-8][qrbn]?$');
+      }
+
+      allow get: if signedIn() && player(resource.data, request.auth.uid);
+      allow create: if signedIn() && firstPosition(request.resource.data);
+      allow update: if signedIn() && player(resource.data, request.auth.uid) && resource.data.resignedBy == null
+        && (validMove(resource.data, request.resource.data) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resignedBy'])
+            && request.resource.data.resignedBy == request.auth.uid));
     }
   }
 }

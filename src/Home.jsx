@@ -17,7 +17,7 @@ function MiniBoard({ theme }) {
   );
 }
 
-export default function Home({ settings, onSettings, onCourse, onPlay, lastGame, lessonProgress }) {
+export default function Home({ settings, onSettings, onCourse, onPlay, lastGame, lessonProgress, onPlayOnline }) {
   const [color, setColor] = useState(lastGame.color);
   const [level, setLevel] = useState(lastGame.level);
   const { account, progress, currentLesson, configured, authPending, authError, changeAccount, syncError, syncStatus, retrySync } = lessonProgress;
@@ -96,6 +96,14 @@ export default function Home({ settings, onSettings, onCourse, onPlay, lastGame,
             Play ➜
           </button>
         </section>
+
+        {configured && (
+          <section className="panel">
+            <h2>♟ Play Online</h2>
+            <p className="panel-note">Play a casual game against a random opponent. No account required.</p>
+            <button className="primary big" onClick={onPlayOnline}>Play Online</button>
+          </section>
+        )}
 
         <section className="panel" id="lesson-progress">
           <h2>📁 Lesson Progress</h2>

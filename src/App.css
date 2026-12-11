@@ -217,3 +217,13 @@ button.chapter-title:disabled { cursor: default; }
 .chessly-link:hover { text-decoration: underline; color: #a3d16e; }
 
 .progress-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: #9acd66; font-weight: 600; }
+
+.online-game { width: min(620px, calc(100% - 24px)); margin: 0 auto; padding: 16px 0; text-align: center; }
+.online-game header { display: flex; align-items: center; gap: 10px; }
+.online-game h1 { margin: 0; font-size: clamp(23px, 5vw, 30px); }
+.online-game .home-btn { min-height: 44px; margin: 0; }
+.online-status { margin: 12px 0; }
+.online-board { width: min(100%, 72dvh); margin: 0 auto; border-radius: 4px; overflow: hidden; }
+.online-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 12px 0; }
+.online-actions button { min-height: 44px; border: 0; border-radius: 8px; padding: 8px 14px; background: #36482a; color: #fff; font-weight: 600; }
+.online-actions button:disabled { opacity: .55; cursor: default; }
